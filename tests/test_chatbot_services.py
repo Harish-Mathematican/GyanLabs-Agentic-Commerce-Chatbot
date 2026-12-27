@@ -72,7 +72,8 @@ def test_order_tracking(test_db):
     # Existing order
     res = tracker.track_order("GL-ORD-8821")
     assert res["found"] is True
-    assert "Alexandre Tremblay" in res["formatted_message"]
+    assert "Alexandre" not in str(res)
+    assert "@" not in str(res)
     assert res["data"]["status"] == "Shipped"
     assert "GL-ORD-8821" in res["formatted_message"]
 
@@ -115,4 +116,22 @@ def test_end_to_end_pipeline(test_pipeline):
     # Test Order Tracker
     res_order = test_pipeline.process_message("Check status of order GL-ORD-8821")
     assert res_order["route"] == "order_tracking"
-    assert "Alexandre" in res_order["answer"]
+    assert "GL-ORD-8821" in res_order["answer"]
+
+
+def test_price_filter_keeps_the_product_type(test_db):
+    sql = SQLGenerator(schema=test_db.get_schema()).generate_sql("Show me laptops under 5000")
+    rows = test_db.execute_query(sql)["rows"]
+    assert rows
+    assert all(row["brand"] == "Apple" or "MacBook" in row["title"] for row in rows)
+
+
+def test_category_text_is_never_run_as_sql(test_pipeline):
+    assert test_pipeline.get_all_products("x' OR '1'='1") == []
+    assert test_pipeline.get_all_products("All")
+
+
+def test_queries_cannot_change_the_database(test_db):
+    with pytest.raises(Exception):
+        test_db.execute_query("WITH x AS (SELECT 1) DELETE FROM products")
+    assert test_db.execute_query("SELECT * FROM products")["rows"]

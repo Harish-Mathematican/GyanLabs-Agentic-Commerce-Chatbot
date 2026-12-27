@@ -67,7 +67,9 @@ class SQLGenerator:
         price_under = re.search(r"(under|less than|below)\s*(?:usd|\$)?\s*(\d+(?:,\d+)?)", q)
         if price_under:
             max_p = float(price_under.group(2).replace(",", ""))
-            return f"SELECT * FROM products WHERE price_usd <= {max_p} ORDER BY price_usd ASC;"
+            kind = self._product_filter(q)
+            extra = f" AND ({kind})" if kind else ""
+            return f"SELECT * FROM products WHERE price_usd <= {max_p}{extra} ORDER BY price_usd ASC;"
 
         if "h100" in q or "hgx" in q:
             return "SELECT * FROM products WHERE title LIKE '%H100%' OR specs LIKE '%H100%';"
@@ -89,3 +91,18 @@ class SQLGenerator:
             return "SELECT * FROM products ORDER BY avg_rating DESC, price_usd ASC LIMIT 5;"
         else:
             return "SELECT * FROM products ORDER BY price_usd DESC LIMIT 8;"
+
+    @staticmethod
+    def _product_filter(q: str) -> str:
+        """Returns the SQL condition for the kind of product named in the question."""
+        if "macbook" in q or "apple" in q or "laptop" in q:
+            return "brand = 'Apple' OR title LIKE '%MacBook%'"
+        if "workstation" in q or "desktop" in q:
+            return "category LIKE '%Workstation%'"
+        if "yubikey" in q or "security" in q:
+            return "category LIKE '%Security%' OR title LIKE '%YubiKey%'"
+        if "monitor" in q or "display" in q or "keyboard" in q or "peripheral" in q:
+            return "category LIKE '%Peripherals%'"
+        if "edge" in q or "jetson" in q:
+            return "category LIKE '%Edge%' OR title LIKE '%Jetson%'"
+        return ""

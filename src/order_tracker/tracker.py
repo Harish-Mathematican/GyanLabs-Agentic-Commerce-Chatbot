@@ -62,6 +62,9 @@ class OrderTracker:
                 }
 
             data = dict(row)
+            # Anyone can type an order number, so never show who placed the order.
+            data.pop("customer_name", None)
+            data.pop("customer_email", None)
             status_emojis = {
                 "Processing": "⏳ Processing & Quality Gate Inspection",
                 "Shipped": "📦 Dispatched from Fulfillment Hub",
@@ -74,7 +77,6 @@ class OrderTracker:
             formatted = (
                 f"### 📦 Order Tracking Status: `{data['order_id']}`\n\n"
                 f"• **Status:** **{status_text}**\n"
-                f"• **Customer:** {data['customer_name']} ({data['customer_email']})\n"
                 f"• **Item Ordered:** {data['product_title']} (Qty: {data['quantity']})\n"
                 f"• **Total Value:** ${data['total_usd']:,.2f} USD\n"
                 f"• **Carrier:** {data['carrier']} &bull; **Tracking #:** `{data['tracking_number']}`\n"
