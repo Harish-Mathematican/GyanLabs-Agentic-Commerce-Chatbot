@@ -1,7 +1,7 @@
 """
 #Gyan Labs - Enterprise AI Commerce REST API (FastAPI)
 ======================================================
-Production-grade RESTful API endpoints for multi-route chatbot querying,
+REST API endpoints for multi-route chatbot querying,
 hardware catalog search, order tracking, and FAQ retrieval.
 """
 
@@ -13,7 +13,7 @@ from src.pipeline import CommerceChatbotPipeline
 
 app = FastAPI(
     title="#Gyan Labs AI Hardware & Commerce API",
-    description="High-performance REST API for enterprise AI hardware search, order tracking, and procurement FAQs.",
+    description="REST API for enterprise AI hardware search, order tracking, and procurement FAQs.",
     version="1.0.0"
 )
 
