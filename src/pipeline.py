@@ -122,8 +122,10 @@ class CommerceChatbotPipeline:
         Helper method to list products for catalog explorer.
         """
         sql = "SELECT * FROM products"
+        params: tuple = ()
         if category and category != "All":
-            sql += f" WHERE category = '{category}'"
+            sql += " WHERE category = ?"
+            params = (category,)
         sql += " ORDER BY price_usd DESC;"
-        res = self.db_manager.execute_query(sql)
+        res = self.db_manager.execute_query(sql, params)
         return res.get("rows", [])

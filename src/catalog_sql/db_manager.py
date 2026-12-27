@@ -268,7 +268,7 @@ class DatabaseManager:
             rows = cursor.fetchall()
             return "\n\n".join(f"-- Table: {name}\n{sql};" for name, sql in rows)
 
-    def execute_query(self, sql_query: str) -> Dict[str, Any]:
+    def execute_query(self, sql_query: str, params: tuple = ()) -> Dict[str, Any]:
         """
         Executes a sanitized read-only SQL query against the SQLite database.
         """
@@ -277,10 +277,11 @@ class DatabaseManager:
         if first_word != "SELECT" and first_word != "WITH":
             raise ValueError("Security Policy: Only read-only SELECT queries are permitted.")
 
-        with sqlite3.connect(str(self.db_path)) as conn:
+        # Open the file read-only, so even a query like "WITH ... DELETE" cannot change data.
+        with sqlite3.connect(f"{Path(self.db_path).resolve().as_uri()}?mode=ro", uri=True) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
-            cursor.execute(clean_sql)
+            cursor.execute(clean_sql, params)
             rows = cursor.fetchall()
             columns = [description[0] for description in cursor.description] if cursor.description else []
             data = [dict(row) for row in rows]
